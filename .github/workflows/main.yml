@@ -13,7 +13,13 @@ jobs:
 
       - name: Unpack source zip
         run: |
-          unzip -o Breaktime-1_40_8-source.zip
+          zip=$(find . -iname '*breaktime*.zip' | head -n 1)
+          if [ -z "$zip" ]; then
+            echo "error: no Breaktime zip in the repo. Files found:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          unzip -o "$zip"
           test -f build.sh
 
       - uses: seanmiddleditch/gha-setup-ninja@v5
