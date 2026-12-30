@@ -11,16 +11,58 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack source zip
+      - name: Put source files in folders
         run: |
           zip=$(find . -iname '*breaktime*.zip' | head -n 1)
-          if [ -z "$zip" ]; then
-            echo "error: no Breaktime zip in the repo. Files found:"
-            find . -type f -not -path './.git/*'
-            exit 1
+          if [ -n "$zip" ]; then
+            unzip -o "$zip" -x '.github/*'
           fi
-          unzip -o "$zip"
-          test -f build.sh
+          missing=0
+          for path in \
+            CMakeLists.txt \
+            README.md \
+            build.sh \
+            check.png \
+            cover.PNG \
+            include/Breaktime/BreaktimeDummy.hpp \
+            include/Breaktime/BreaktimeManager.hpp \
+            include/Breaktime/BreaktimeModule.hpp \
+            include/PluginConfig.hpp \
+            include/Sprites.hpp \
+            include/UI/BreaktimeFlowCoordinator.hpp \
+            include/UI/ViewControllers/ImageSelectionViewController.hpp \
+            include/UI/ViewControllers/SettingsViewController.hpp \
+            include/UI/ViewControllers/SoundSelectionViewController.hpp \
+            include/Utils/FileUtils.hpp \
+            include/Utils/UIUtils.hpp \
+            include/main.hpp \
+            include/unity.hpp \
+            mod.template.json \
+            qpm.json \
+            sound.ogg \
+            src/Breaktime/BreaktimeDummy.cpp \
+            src/Breaktime/BreaktimeManager.cpp \
+            src/Breaktime/BreaktimeModule.cpp \
+            src/Hooks/BreaktimeHooks.cpp \
+            src/UI/BreaktimeFlowCoordinator.cpp \
+            src/UI/ViewControllers/ImageSelectionViewController.cpp \
+            src/UI/ViewControllers/SettingsViewController.cpp \
+            src/UI/ViewControllers/SoundSelectionViewController.cpp \
+            src/Utils/FileUtils.cpp \
+            src/Utils/UIUtils.cpp \
+            src/main.cpp
+          do
+            name=$(basename "$path")
+            if [ ! -f "$path" ] && [ -f "$name" ]; then
+              mkdir -p "$(dirname "$path")"
+              mv "$name" "$path"
+            fi
+            if [ ! -f "$path" ]; then
+              echo "error: missing file $name"
+              missing=1
+            fi
+          done
+          exit $missing
 
       - uses: seanmiddleditch/gha-setup-ninja@v5
 
